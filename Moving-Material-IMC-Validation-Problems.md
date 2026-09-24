@@ -1,0 +1,90 @@
+---
+type: concept
+up: "[[Material-Motion-Corrections-for-IMC]]"
+tags: [imc, verification, validation, material-motion]
+source: /Users/ryanmcclarren/Downloads/48031827.pdf
+dependsOn:
+  - "[[Lab-and-Fluid-Frame-IMC]]"
+  - "[[Moving-Material-Thermal-Sources]]"
+  - "[[Moving-Material-Fleck-Factor]]"
+---
+
+# Moving-Material IMC Validation Problems
+
+Gentile and Morel test equilibrium frame transformations, moving blackbody face flux, and stability of the gamma-corrected Fleck factor.
+
+All results below are reported by the [2011 source](Gentile-Morel-2011-Material-Motion-Corrections); RadTranBook has not yet reproduced them.
+
+## Moving equilibrium
+
+Purpose: jointly test lab-frame emission and absorption plus transformation of radiation energy and momentum back to the fluid frame.
+
+```text
+Geometry:       1-D, 100 zones, x_L in [0,10]
+Units:          c = a = 1
+Fluid opacity:  sigma_a,F = 100
+Initial matter: T = 1
+Boundaries:     vacuum at both ends
+Heat capacity:  c_v = 10^51 (chosen to keep T effectively fixed)
+Time:           Delta t_L = 1, 10 steps
+Sampling:       10^6 particles per step
+Velocity scan:  0 through 0.999 c
+```
+
+Acceptance target from the dimensionless stress-energy transformation and Fig. 1:
+
+```text
+T_r,F = T = 1
+e_r,L = a T^4 gamma^2 (1 + beta^2/3).
+```
+
+Eq. 60 prints `beta^2/(3 c^2)` even though Eq. 6 defines `beta = v/c`; the extra `/c^2` appears to be a dimensional typo. Because the reported test sets `c = 1`, it does not resolve that discrepancy. The implementation should test the dimensionless form above with physical `c` as well as in normalized units.
+
+The paper evaluates lab energy both from census particle energy per lab volume and a path-length estimator; both agree with the analytic curve. Fluid radiation energy uses energy and momentum through `E_r,F = gamma(E_r,L - v/c . M_r,L)` and `V_F = gamma V_L`. See [frame handling](Lab-and-Fluid-Frame-IMC).
+
+## Moving blackbody face flux
+
+Purpose: test the [moving face-source normalization and angular distribution](Moving-Material-Thermal-Sources).
+
+```text
+Geometry:       1-D, 100 zones, x_L in [0,1], transverse area 1
+Material:       same opacity and heat capacity as equilibrium test
+Time:           one step, Delta t_L = 4
+Sampling:       10^7 particles
+Velocity scan:  normal and tangential components through magnitude 0.999 c,
+                restricted to total speed below c
+Tally:          energy of particles crossing x_L = 1
+```
+
+The time step makes the stationary flux unity. Positive normal velocity greatly enhances the flux and negative normal velocity suppresses it. Figure 3 reports fractional error about `O(0.01)` except when few particles cross or near-light-speed beaming is poorly sampled; increasing the particle count reduces those statistical errors.
+
+## Modified Fleck-factor stability
+
+Purpose: isolate the effect of the [gamma-corrected Fleck factor](Moving-Material-Fleck-Factor).
+
+```text
+Geometry:       one zone, x_L in [0,10]
+Material:       sigma_F = 100, c_v = 1, rho = 1
+Initial state:  T_r = T = 1
+Velocity:       0.9 c in the z_L direction
+Boundaries:     temperature-1 face sources at both edges
+Time:           constant Delta t_L = 1
+Sampling:       10^6 particles
+```
+
+The source reports growing material-temperature oscillations with the original effective scattering when `alpha <= 1/2`, while Eq. 54 remains stable. The face sources hold radiation temperature near 1 even when the material temperature oscillates.
+
+## RadTranBook regression order
+
+The proposed implementation should add these tests in increasing scope:
+
+1. `v = 0` identity tests for every transformation and sampler.
+2. Analytic transformation tests for frequency, direction, weight, and opacity.
+3. Moving equilibrium using gray 1-D prescribed velocities.
+4. Face-source flux normalization and angular moments over a velocity grid.
+5. Original-versus-corrected Fleck-factor stability at `0.9 c`.
+6. Multigroup tests in which lab frequency stays fixed during streaming but fluid-frame opacity group changes across velocity discontinuities.
+
+The final item is a project extension inferred from the source equations and current multigroup code, not a validation problem reported in the paper.
+
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).

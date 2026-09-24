@@ -14,12 +14,15 @@ Welcome to the project wiki. This is an LLM-maintained knowledge base that grows
 
 ## Categories
 
-<!-- As top-level categories emerge in index_RadTranBook.md, mirror their
-     headers here with 1-3 representative links per category. This is a
-     curated human-facing nav surface, not a comprehensive catalog —
-     leave that to the Index. -->
+### Concepts
 
-*No categories yet. Add them here as the wiki grows.*
+- [Material Motion Corrections for IMC](Material-Motion-Corrections-for-IMC) — Relativistic transport formulation and implementation map
+- [Moving-Material Thermal Sources](Moving-Material-Thermal-Sources) — Volume and face source sampling
+- [Moving-Material IMC Validation Problems](Moving-Material-IMC-Validation-Problems) — Benchmarks for the planned code integration
+
+### Source summaries
+
+- [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections) — All-orders material-motion corrections for IMC
 
 ## Getting Started
 

@@ -15,4 +15,13 @@ Catalog of all wiki pages, organized by category.
 - [Edge Types](Edge-Types) — Typed relationship vocabulary
 - [Log](log_RadTranBook) — Wiki activity
 
-<!-- Add pages here as the wiki grows -->
+## Concepts
+- [Material Motion Corrections for IMC](Material-Motion-Corrections-for-IMC) — All-orders-in-`v/c` transport formulation and staged repository integration map
+- [Lab and Fluid Frame IMC](Lab-and-Fluid-Frame-IMC) — Frame ownership, Lorentz transformations, opacity lookup, and radiation moment conversion
+- [Moving-Material Thermal Sources](Moving-Material-Thermal-Sources) — Equal-weight volume emission and relativistically beamed face sources
+- [Operator-Split Radiation-Hydrodynamics Coupling](Operator-Split-Radiation-Hydrodynamics-Coupling) — Energy-momentum exchange and the assumptions behind the common split
+- [Moving-Material Fleck Factor](Moving-Material-Fleck-Factor) — Gamma-corrected effective scattering and its stability consequence
+- [Moving-Material IMC Validation Problems](Moving-Material-IMC-Validation-Problems) — Equilibrium, face-flux, and stability benchmarks from the source
+
+## Source summaries
+- [Gentile and Morel 2011: Material Motion Corrections for IMC](Gentile-Morel-2011-Material-Motion-Corrections) — Relativistic IMC motion corrections, source sampling, coupling, and validation evidence
