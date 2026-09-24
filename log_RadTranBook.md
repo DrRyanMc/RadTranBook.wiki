@@ -23,3 +23,9 @@ Chronological record of wiki activity.
 - Chose a new 1-D multigroup slab solver with full three-dimensional lab directions and prescribed cellwise velocity
 - Defined continuous lab photon energy as authoritative, with fluid-frame interaction groups recomputed per path segment
 - Specified material energy and momentum tallies, staged implementation scope, deferred physics, and deterministic through paper-reproduction tests
+
+## [2026-09-24] update | Moving-material IMC Phase 1 kinematics
+- by: Ryan McClarren via codex
+- Added shared Lorentz photon transforms, velocity validation, and per-segment fluid-group lookup
+- Added the moving 1-D multigroup state contract with lab radiation energy and three-component momentum construction
+- Passed 8 focused tests under Python 3.13, including 512 seeded round trips through speeds of `0.99 c`; source sampling and transport remain pending
