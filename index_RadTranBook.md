@@ -25,3 +25,6 @@ Catalog of all wiki pages, organized by category.
 
 ## Source summaries
 - [Gentile and Morel 2011: Material Motion Corrections for IMC](Gentile-Morel-2011-Material-Motion-Corrections) — Relativistic IMC motion corrections, source sampling, coupling, and validation evidence
+
+## Decisions
+- [Moving-Material Multigroup IMC Implementation](Moving-Material-Multigroup-IMC-Implementation) — New 1-D slab solver architecture, frame contracts, momentum tallies, implementation phases, and test plan

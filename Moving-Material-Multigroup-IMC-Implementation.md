@@ -1,0 +1,172 @@
+---
+type: decision
+up: "[[Material-Motion-Corrections-for-IMC]]"
+tags: [imc, multigroup, material-motion, implementation, testing]
+source: /Users/ryanmcclarren/Downloads/48031827.pdf
+dependsOn: "[[Material-Motion-Corrections-for-IMC]]"
+decided_at: "2026-09-24"
+---
+
+# Moving-Material Multigroup IMC Implementation
+
+RadTranBook will implement the Gentile-Morel material-motion formulation in a new one-dimensional multigroup slab solver, preserving the stationary spherical solver as a reference for multigroup source and coupling behavior.
+
+## Question
+
+How should material velocity, Doppler-shifted multigroup transport, momentum deposition, source sampling, and verification be added to the repository without destabilizing the current IMC solvers?
+
+## Context
+
+`MG_IMC/fleck_cummings/src/MG_IMC1D.py` already has continuous photon energy, energy-group state, Planck-weighted opacity, Fleck effective scattering, material and boundary sources, energy deposition, path-length estimators, and energy diagnostics. It is nevertheless specialized to spherical geometry and stores only the radial direction cosine.
+
+The [Gentile-Morel validation problems](Moving-Material-IMC-Validation-Problems) use slab geometry. The face-flux test varies both normal and tangential velocity, and the stability test uses a material velocity transverse to the spatial axis. A faithful one-dimensional solver must therefore retain a full three-dimensional photon direction even though position varies only along `x`.
+
+The current solver also treats group as persistent particle truth and resets continuous photon energy to group center after combing. [Lab/fluid-frame transport](Lab-and-Fluid-Frame-IMC) instead requires continuous lab-frame photon energy to remain authoritative while the fluid-frame interaction group is recomputed in every cell.
+
+## Options considered
+
+### Modify `MG_IMC1D.py` in place
+
+Pros: reuses the existing public API and all optional physics. Cons: mixes slab material-motion work into a spherical solver, risks stationary regressions, and cannot represent transverse velocity with its current angular state.
+
+### Add material motion to the gray slab solver first
+
+Pros: smaller state and easier initial debugging. Cons: postpones the frequency/group transformation that motivated using the multigroup code and creates a second implementation path that would later be replaced.
+
+### Build a new 1-D multigroup slab solver
+
+Pros: matches the paper's tests, preserves the stationary solver as a reference, makes frame ownership explicit, and supports normal and tangential velocity without introducing a multidimensional spatial mesh. Cons: initially duplicates some sampling, combing, and high-level stepping structure.
+
+### Start in the 2-D multigroup solver
+
+Pros: already carries multidimensional directions and faces. Cons: adds geometry and indexing complexity before the relativistic transport kernel and conservation accounting are verified.
+
+## Decision
+
+Create `MG_IMC/fleck_cummings/src/MG_IMC1DMoving.py` as a new slab-geometry solver. Keep `MG_IMC1D.py` unchanged as the stationary spherical reference. Put small, independently testable Lorentz and sampling helpers in `MG_IMC/fleck_cummings/src/material_motion.py` when they are shared by more than one kernel.
+
+Version 1 has a fixed lab-frame slab mesh and a prescribed, piecewise-constant material velocity in each cell during a time step. It implements multigroup absorption and Fleck effective scattering. True scattering, Compton, Kompaneets, moving mesh geometry, and a hydrodynamic velocity update are deferred until the core transport and coupling tests pass.
+
+### Frame and state contract
+
+| State | Representation |
+|---|---|
+| Position and time | Lab frame; one spatial coordinate `x_L` |
+| Direction | Lab-frame unit vector `(Omega_x, Omega_y, Omega_z)` |
+| Packet weight | Lab-frame packet energy |
+| Photon energy | Continuous lab-frame photon energy in keV; authoritative |
+| Material velocity | Per-cell `(v_x,v_y,v_z)` in cm/ns |
+| Temperature and internal energy | Fluid frame |
+| Opacity functions and group edges | Fluid frame |
+| Persistent diagnostic group | Lab-frame group derived from continuous lab energy |
+| Interaction group | Fluid-frame group recomputed for every path segment |
+
+The simulation state will use a new `SimulationState1DMovingMG` dataclass with particle structure-of-arrays fields `weights`, `dir_x`, `dir_y`, `dir_z`, `photon_energies_lab`, `positions`, `times`, and `cell_indices`; material arrays for `internal_energy`, `temperature`, and `material_velocity` of shape `(I,3)`; and radiation energy/momentum diagnostics. `init_simulation` requires the initial velocity field. `step` may accept a replacement velocity field at the start of a time step, but the state remains the single authoritative copy.
+
+Validate `|v| < c` before entering JIT kernels. Precompute cellwise `beta_vec = v/c` and `gamma` once per step.
+
+### Segment physics
+
+For every particle segment in cell `i`:
+
+1. Compute `D_L = 1 - Omega_L . v_i/c` and `E_F = gamma_i D_L E_L`.
+2. Locate the fluid-frame group `g_F` from `E_F`; do not overwrite the persistent lab energy or direction at a cell crossing.
+3. Evaluate fluid-frame absorption opacity in `g_F` and transform it with `sigma_L = gamma_i D_L sigma_F`.
+4. Use `f_i sigma_L` for implicit capture and `(1-f_i) sigma_L` for effective scattering, with `f_i = 1/(1 + theta gamma_i beta_FC,i c sigma_P,i Delta t)` for the chosen time discretization.
+5. At effective scattering, sample an outgoing fluid-frame energy and direction from the same moving thermal redistribution kernel used by material emission, transform them to the lab frame, and keep packet lab energy weight unchanged.
+
+The combined scattering opacity used in the stationary kernel is insufficient here: effective scattering and true scattering require different redistribution laws and must have separately sampled event types. Version 1 carries only effective scattering; the interface should leave an explicit place for later true scattering.
+
+### Multigroup emission rule
+
+Continuous fluid-frame photon energy is sampled from the opacity-weighted thermal emissivity represented by the existing group opacities and Planck integrals. Direction is sampled from the fluid-frame density proportional to `D_F = 1 + Omega_F . v/c`, then energy and direction are Lorentz transformed to the lab frame. Total lab-frame volume emission includes the cellwise `gamma` factor.
+
+This opacity-weighted multigroup source is a RadTranBook extension of the paper's gray/Planck-mean presentation. It must recover the current stationary multigroup source when `v = 0` and the paper's gray source when all groups use the same opacity.
+
+Continuous lab photon energy must survive census, boundary crossings, and particle combing. The comb will carry and replicate photon energy and all three direction components; it must not reconstruct energy at group center. Binning for comb population control may use lab-frame diagnostic group, but interaction opacity never uses that cached group.
+
+### Thermal face sources
+
+Boundary particles use the paper's joint lab-frame face distribution in `mu` and `phi`, including normal and tangential velocity. The implementation should build a conditional numerical CDF from Eq. 33 for each distinct boundary velocity and reuse it during the step. Grid/quadrature convergence is part of the test contract, especially near `|v|/c = 0.999`, where the density is strongly beamed.
+
+External face sources contribute to boundary energy and momentum injection, not material deposition. Escaping particles contribute to boundary losses. Reflecting walls, when enabled later, require a separate wall-momentum tally.
+
+### Material energy and momentum tallies
+
+Define per-cell lab-frame material gains `Delta E_m,L` and `Delta p_m,L`, with momentum units equal to energy divided by speed. The sign convention is positive into matter.
+
+- Implicit capture of packet energy `Delta W`: add `Delta W` and `Delta W Omega_in/c`.
+- Material volume emission of weight `W`: subtract `W` and `W Omega_out/c`.
+- Effective scattering at fixed lab packet weight: add `W(Omega_in - Omega_out)/c` and zero lab energy.
+- Boundary injection or escape: record separate external energy and momentum terms.
+
+The material internal-energy update follows the paper's documented operator split and applies `Delta E_m,L/V_L` while holding density and velocity fixed. The momentum exchange is returned in `info["material_momentum_exchange_lab"]` for later hydrodynamic coupling and is also used to transform lab radiation moments to the fluid frame. It is not silently applied to velocity in version 1.
+
+Diagnostics will report per-cell and global material energy exchange, the three momentum components, radiation energy and momentum in both frames, boundary energy/momentum injection and loss, and conservation residuals. Energy and momentum residuals must remain separate.
+
+### Implementation phases
+
+1. **Kinematics:** add the new module/state plus tested Lorentz transforms, velocity validation, lab/fluid group mapping, and stationary identity behavior.
+2. **Volume sources:** implement moving equilibrium initialization and material emission with full directions, continuous energies, and source energy/momentum accounting.
+3. **Transport:** add path-dependent opacity, implicit capture, effective-scattering redistribution, cell-crossing group remap, and deposition tallies.
+4. **Face sources:** implement the joint angular sampler and boundary energy/momentum accounting.
+5. **Population control and diagnostics:** preserve continuous energy/direction through combing and expose lab/fluid moments plus conservation residuals.
+6. **Validation:** pass deterministic, statistical, stationary-regression, and paper-reproduction tests before adding deferred physics.
+
+### Test plan
+
+#### Deterministic unit tests
+
+- Lorentz frequency/direction round trips over representative velocity vectors, including transverse components.
+- Direction norm, positive Doppler factors, `v = 0` identity, and rejection of `|v| >= c`.
+- Fluid-group remap for a fixed lab-energy photon crossing a velocity discontinuity while lab energy and direction remain unchanged.
+- Path attenuation and deposited energy/momentum against a one-segment analytic result.
+- Effective-scattering momentum transfer `W(Omega_in-Omega_out)/c` with zero lab-energy transfer.
+- Comb preservation of total packet energy, continuous photon energies, and all direction components.
+
+#### Statistical sampler tests
+
+- Volume-source total lab energy equals `gamma` times the fluid-frame total within a confidence interval established from repeated seeds.
+- Sampled volume-source radiation momentum has the Lorentz-transformed direction and magnitude within repeated-seed uncertainty.
+- Face-source density normalizes to Eq. 32; sampled angular moments agree with numerical quadrature.
+- Zero-velocity volume and face samplers recover isotropic and cosine distributions.
+- Multigroup emission recovers stationary opacity-weighted group fractions at `v = 0`.
+
+#### Solver regression tests
+
+- In the gray-opacity limit, a zero-velocity run agrees statistically with the slab path in `IMC/fleck_cummings/src/IMC1D.py` for material temperature, radiation energy, leakage, and energy residual.
+- A zero-velocity multigroup run agrees with analytic or infinite-medium spectral results and, where boundary conditions permit, a one-row Cartesian `MG_IMC2D.py` calculation with reflecting transverse boundaries.
+- A velocity discontinuity changes only the fluid-frame interaction group during free streaming.
+- Energy and all three momentum components close when material, radiation, and boundary terms are combined.
+
+#### Paper-reproduction tests
+
+- Moving equilibrium and the analytic lab-energy curve.
+- Moving blackbody face flux for selected normal/tangential velocity pairs in continuous integration and the full published velocity grid as a slow benchmark.
+- Original-versus-gamma-corrected Fleck-factor stability at `0.9 c` transverse velocity.
+
+Deterministic tests should use tight floating-point tolerances. Monte Carlo acceptance bands will be set from repeated-seed convergence studies and recorded with particle count and confidence method; no single-run arbitrary percentage will be treated as verification.
+
+### Planned files
+
+- `MG_IMC/fleck_cummings/src/MG_IMC1DMoving.py`
+- `MG_IMC/fleck_cummings/src/material_motion.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_sources.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_transport.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_conservation.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_paper_problems.py`
+
+## Rejected alternatives
+
+Modifying the spherical solver in place is rejected for the first implementation because it obscures slab validation and risks existing features. A gray-first branch is rejected because continuous photon energy and fluid-frame group remapping are central to the desired result. A 2-D spatial solver is deferred because full three-dimensional angle and velocity can be represented in a one-dimensional slab without adding spatial complexity.
+
+## Revisit triggers
+
+- The moving slab solver passes all paper-reproduction tests and its duplicated stationary utilities become a maintenance burden; then extract shared multigroup utilities.
+- Hydrodynamic coupling is introduced; then revisit state ownership of velocity and the operator-split internal/kinetic energy update.
+- True scattering, Compton, or Kompaneets physics is added; then derive frame-correct redistribution and energy-momentum exchange separately from Fleck effective scattering.
+- Spherical material motion is required; then derive the symmetry restrictions and moving-boundary treatment rather than reusing the slab face logic.
+- The conditional face-source CDF is inaccurate or inefficient near light speed; then replace it with a more specialized sampler while keeping the same verified distribution.
+
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), and [validation problems](Moving-Material-IMC-Validation-Problems).

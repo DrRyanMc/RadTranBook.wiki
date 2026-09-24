@@ -36,27 +36,9 @@ See [Lab-and-Fluid-Frame IMC](Lab-and-Fluid-Frame-IMC) for the transformations.
 
 ## Repository integration map
 
-The following is a proposed RadTranBook implementation path inferred from the current code, not a result reported in the paper.
+The adopted [moving-material multigroup implementation plan](Moving-Material-Multigroup-IMC-Implementation) creates a new slab solver at `MG_IMC/fleck_cummings/src/MG_IMC1DMoving.py` and preserves the existing spherical `MG_IMC1D.py` as a stationary reference. Even in one spatial dimension, particles retain a full three-dimensional lab direction so normal and tangential material velocities are both supported.
 
-### Phase 1: gray 1-D slab with prescribed velocity
-
-Start in `IMC/fleck_cummings/src/IMC1D.py` because its state and stepping surfaces are compact:
-
-- Extend `SimulationState` with the particle information needed by the selected gray formulation and pass a per-cell velocity array into `step`.
-- Modify the Fleck-factor block in `step` to include the cellwise `gamma` multiplier.
-- Replace isotropic internal emission in `emitted_particles` and half-Lambertian emission in `create_boundary` with the motion-aware samplers.
-- Make `move_particle` compute opacity per segment from direction and local velocity rather than accept only a direction-independent cell opacity.
-- Add a momentum-deposition tally beside deposited energy and scalar intensity.
-
-For a fixed mesh with prescribed velocities, this phase can test the transport corrections without yet implementing moving geometry or a hydrodynamics solver.
-
-### Phase 2: multigroup frequency transport
-
-`MG_IMC/fleck_cummings/src/MG_IMC1D.py` already carries particle group and photon energy. Extend it to retain lab-frame photon frequency/energy continuously across a path, Doppler-shift to the fluid frame before group lookup, and remap the fluid-frame frequency to the opacity group. Its Planck-weighted `sigma_P` and groupwise effective opacities are natural insertion points for the paper's frequency-dependent formulation.
-
-### Phase 3: multidimensional velocity and face geometry
-
-Port the validated logic to `IMC/fleck_cummings/src/IMC2D.py` and then the multigroup 2-D solver. The current 2-D state stores two projected direction components; the moving-source and momentum algorithms must consistently represent the full three-dimensional angular direction, including the ignorable component used in Doppler products.
+Continuous lab-frame photon energy is authoritative. The fluid-frame opacity group is recomputed on every path segment after Doppler transformation. Version 1 adds per-cell three-component velocity, material energy and momentum exchange, moving volume and face sources, path-dependent opacity, gamma-corrected effective scattering, and lab/fluid radiation diagnostics. Hydrodynamic velocity updates and additional scattering physics remain outside the first milestone.
 
 ## Definition of done for the first integration
 

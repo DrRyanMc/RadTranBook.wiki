@@ -24,6 +24,10 @@ Welcome to the project wiki. This is an LLM-maintained knowledge base that grows
 
 - [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections) — All-orders material-motion corrections for IMC
 
+### Decisions
+
+- [Moving-Material Multigroup IMC Implementation](Moving-Material-Multigroup-IMC-Implementation) — Architecture and verification plan for the new solver
+
 ## Getting Started
 
 Ask your LLM to ingest key project documents:

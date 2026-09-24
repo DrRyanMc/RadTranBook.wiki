@@ -76,7 +76,7 @@ The source reports growing material-temperature oscillations with the original e
 
 ## RadTranBook regression order
 
-The proposed implementation should add these tests in increasing scope:
+The adopted [implementation and test plan](Moving-Material-Multigroup-IMC-Implementation) adds these tests in increasing scope:
 
 1. `v = 0` identity tests for every transformation and sampler.
 2. Analytic transformation tests for frequency, direction, weight, and opacity.
@@ -87,4 +87,6 @@ The proposed implementation should add these tests in increasing scope:
 
 The final item is a project extension inferred from the source equations and current multigroup code, not a validation problem reported in the paper.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).
+The paper-scale particle counts and full velocity sweep are slow benchmarks, not default continuous-integration settings. Continuous integration uses representative velocity cases and acceptance bands established by repeated-seed convergence; the full configurations remain the final reproduction standard.
+
+See also: [Implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).
