@@ -113,6 +113,27 @@ Diagnostics will report per-cell and global material energy exchange, the three 
 5. **Population control and diagnostics:** preserve continuous energy/direction through combing and expose lab/fluid moments plus conservation residuals.
 6. **Validation:** pass deterministic, statistical, stationary-regression, and paper-reproduction tests before adding deferred physics.
 
+### Implementation status
+
+#### Phase 1: kinematics - implemented 2026-09-24
+
+Implemented:
+
+- `MG_IMC/fleck_cummings/src/material_motion.py` with cellwise velocity validation, `beta` and `gamma` precomputation, lab-to-fluid and fluid-to-lab photon transformations, diagnostic lab grouping, and per-segment fluid-group lookup.
+- `MG_IMC/fleck_cummings/src/MG_IMC1DMoving.py` with `SimulationState1DMovingMG` and a validated explicit-particle constructor. Particle energy, direction, position, and time are lab-frame quantities; material temperature and internal energy are fluid-frame quantities.
+- Lab radiation energy and three-component momentum construction by cell, using unit transverse area for the slab state energy total.
+- No placeholder `step` or moving-equilibrium initializer. Volume-source physics begins in Phase 2.
+
+Verification command:
+
+```text
+/usr/local/bin/python3.13 -m pytest -q MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py
+```
+
+Result: `8 passed`. The round-trip test used 512 seeded random lab directions, velocity directions, photon energies, and speed magnitudes from zero through `0.99 c`; energy and direction returned within the test's `2e-13` relative/absolute tolerances. Separate tests covered zero-velocity identity, the analytic transverse-aberration case at `0.9 c`, group remapping across a `0.5 c` velocity discontinuity, invalid/superluminal/non-finite inputs, and state energy/momentum construction.
+
+The host's default `python3` is Python 3.6 and cannot parse modern annotation syntax already used by this repository. Verification therefore used the installed Python 3.13 runtime; this was an environment compatibility issue, not a failed physics test.
+
 ### Test plan
 
 #### Deterministic unit tests
