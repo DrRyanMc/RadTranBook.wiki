@@ -29,3 +29,9 @@ Chronological record of wiki activity.
 - Added shared Lorentz photon transforms, velocity validation, and per-segment fluid-group lookup
 - Added the moving 1-D multigroup state contract with lab radiation energy and three-component momentum construction
 - Passed 8 focused tests under Python 3.13, including 512 seeded round trips through speeds of `0.99 c`; source sampling and transport remain pending
+
+## [2026-09-24] update | Moving-material IMC Phase 2 sources
+- by: Ryan McClarren via codex
+- Added moving-equilibrium initialization and opacity-weighted multigroup material emission with continuous photon energy and full three-dimensional direction
+- Distinguished the `D_F^2` equal-lab-weight equilibrium angular law from the `D_F` material-emission law and recorded their analytic lab energy-momentum moments
+- Passed 23 focused Python 3.13 tests, including repeated-seed group, energy, momentum, and recovered fluid-temperature checks; transport and material source-debit tallies remain Phase 3 work
