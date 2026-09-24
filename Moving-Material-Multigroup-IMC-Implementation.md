@@ -134,6 +134,26 @@ Result: `8 passed`. The round-trip test used 512 seeded random lab directions, v
 
 The host's default `python3` is Python 3.6 and cannot parse modern annotation syntax already used by this repository. Verification therefore used the installed Python 3.13 runtime; this was an environment compatibility issue, not a failed physics test.
 
+#### Phase 2: equilibrium and volume sources - implemented 2026-09-24
+
+Implemented:
+
+- `sample_moving_equilibrium_particles` constructs a moving blackbody census with continuous fluid-frame Planck energies, full three-dimensional directions, uniform lab positions, and equal lab energy weights within each cell. Its cell energy is `a T_r^4 gamma^2 (1 + beta^2/3) dx`, and its fluid-direction density is proportional to `D_F^2`. The extra Doppler power relative to material emission is required because the census particles have equal lab weights.
+- `sample_moving_volume_source` extends the existing multigroup Planck helper with rejection sampling proportional to the piecewise-constant Fleck absorption opacity. At zero velocity, group probability is `sigma_a,f,g b_g / sum_g(sigma_a,f,g b_g)`. The lab source energy is `gamma` times the summed fluid source energy, directions are sampled proportional to `D_F`, and birth position/time are uniform in the lab cell and time interval.
+- `init_simulation` now builds the equilibrium census and derives cellwise lab and fluid radiation energy/momentum. Fluid radiation temperature uses the Lorentz-transformed energy divided by proper cell volume `gamma dx`.
+- Source batches expose exact cellwise lab energy and sampled three-component momentum. Source debits to the material are intentionally deferred to Phase 3, where the transport step will own the combined material exchange tallies.
+- Sampling inputs now reject invalid targets, negative temperatures, non-finite or negative time steps, invalid finite energy grids, negative opacities, and superluminal velocity.
+
+Verification command:
+
+```text
+/usr/local/bin/python3.13 -m pytest -q MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py MG_IMC/fleck_cummings/tests/test_material_motion_sources.py
+```
+
+Result: `23 passed in 2.42s`. The source tests used three fixed seeds with 30,000 particles for stationary three-group opacity-weighted emission, four seeds with 60,000 particles for moving gray emission, and four seeds with 60,000 particles for moving equilibrium at `beta = (0.2,-0.3,0.45)`. Total energies were checked to floating-point roundoff. Group counts used componentwise six-standard-deviation binomial bands; momentum used the conservative componentwise bound `6 E_L/(c sqrt(N))`, which follows from the maximum variance of a unit-direction component. All repeated seeds passed. The initialization test also recovered the prescribed fluid radiation temperature within the momentum-sampling error propagated through the Lorentz energy transform.
+
+`py_compile` passed for both moving-material source modules, and `git diff --check` reported no whitespace errors. A broad `pytest MG_IMC/fleck_cummings/tests` invocation was not treated as a regression result: that directory contains publication scripts that execute large simulations during collection, including 200,000-particle configurations, and the run was stopped after more than four minutes. No pass or failure claim is made for that unbounded script collection.
+
 ### Test plan
 
 #### Deterministic unit tests

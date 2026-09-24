@@ -29,6 +29,17 @@ For `N` equal-weight particles, use `W_L = E_e,L/N`. Sample:
 
 The direction must be available before computing the Doppler-shifted `nu_L = gamma D_F nu_F`.
 
+## Equal-weight equilibrium census
+
+The RadTranBook moving solver distinguishes thermal emission during a time step from sampling a pre-existing moving blackbody census. For equal lab-frame particle weights, a fluid-frame equilibrium direction is sampled with density proportional to `D_F^2`, not the volume-emission density proportional to `D_F`. The cell-integrated lab energy and expected lab momentum on a unit-area slab are
+
+```text
+E_r,L = a T_r^4 gamma^2 (1 + beta^2/3) dx,
+p_r,L = (4/3) a T_r^4 gamma^2 beta_vec dx / c.
+```
+
+This implementation choice recovers the Lorentz-transformed equilibrium stress-energy moments while retaining equal lab weights. Transforming the sampled lab energy-momentum back to the fluid frame and dividing by the proper volume `gamma dx` recovers `a T_r^4`; consequently the radiation-temperature diagnostic remains `T_r` up to Monte Carlo momentum error. This is distinct from the `D_F` volume-emission law above.
+
 ## Face emission
 
 A stationary face in the lab frame sees both the usual one-sided cosine factor and relativistic beaming. In face coordinates, take `z_f` along the inward normal, `x_f` along the tangential projection of velocity, and `beta_y = 0`. Then
