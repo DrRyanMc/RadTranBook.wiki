@@ -35,3 +35,9 @@ Chronological record of wiki activity.
 - Added moving-equilibrium initialization and opacity-weighted multigroup material emission with continuous photon energy and full three-dimensional direction
 - Distinguished the `D_F^2` equal-lab-weight equilibrium angular law from the `D_F` material-emission law and recorded their analytic lab energy-momentum moments
 - Passed 23 focused Python 3.13 tests, including repeated-seed group, energy, momentum, and recovered fluid-temperature checks; transport and material source-debit tallies remain Phase 3 work
+
+## [2026-09-24] update | Moving-material IMC Phase 3 transport
+- by: Ryan McClarren via codex
+- Added segmentwise Doppler opacity and fluid-group lookup, implicit capture, moving effective-scattering redistribution, cell crossing, escape/reflection accounting, and lab-frame material energy-momentum tallies
+- Added a source-plus-transport step with the gamma-corrected multigroup Fleck factor, fixed-velocity internal-energy update, and separate energy and momentum residuals
+- Passed 28 focused Python 3.13 tests, including analytic segment attenuation, velocity-discontinuity group remapping, scattering momentum telescoping, boundary loss, and closed-step conservation; moving face injection remains Phase 4 work
