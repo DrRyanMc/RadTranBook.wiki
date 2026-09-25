@@ -7,7 +7,7 @@ supports: "[[Moving-Material-IMC-Published-Problem-Comparisons]]"
 
 # Moving-Equilibrium Reduced Reproduction
 
-The first executable Gentile-Morel reproduction tests the dimensionless mapping at reduced particle count, finding close path-estimator agreement while the census estimator remains under-resolved.
+The reduced Gentile-Morel equilibrium campaign tests the dimensionless mapping and particle-count convergence, finding Monte Carlo-consistent census scaling and close path-estimator agreement.
 
 ## Configuration
 
@@ -61,10 +61,44 @@ The path-length result supports the physical-to-normalized mapping and transport
 
 The census result is inconclusive rather than contradictory. With `sigma_a Delta x = 50` per reduced cell and continuous implicit capture, only a small effective fraction of emitted packet weight survives to census in the middle cell. Three seeds with 5,000 particles per step therefore produce large census variance. The derived fluid radiation temperature inherits that noise.
 
-This run is not a paper reproduction: it uses one-fifth as many zones, one-half as many time steps, and 200 times fewer particles per step than the published configuration. A convergence run must increase the effective middle-cell census population before the paper-scale result is attempted.
+This run is not a paper reproduction: it uses one-fifth as many zones, one-half as many time steps, and 200 times fewer particles per step than the published configuration.
+
+## Particle-count convergence
+
+Commit `313a7d1` adds cellwise diagnostics, a convergence-sweep mode, and atomic case-level checkpoint/resume. The measured sweep retained the reduced mesh, five steps, velocities `0`, `0.3`, `0.6`, `0.9`, and `0.99`, and seeds `8101`, `8102`, and `8103`, while varying particles per step over `5,000`, `20,000`, and `80,000`. RMS statistics pool the central 10 cells across all three seeds at each velocity.
+
+```text
+/usr/local/bin/python3.13 -m \
+  MG_IMC.fleck_cummings.problems.run_moving_material_published \
+  equilibrium --preset reduced --particle-counts 5000,20000,80000
+```
+
+| Particles per step | Maximum census relative RMS | Maximum path relative RMS | Maximum fluid-`T_r` RMS | Measured total runtime |
+|---:|---:|---:|---:|---:|
+| `5,000` | `0.430992` | `0.032203` | `0.144169` | `19.18 s` |
+| `20,000` | `0.233820` | `0.017225` | `0.056249` | `74.05 s` |
+| `80,000` | `0.124594` | `0.006433` | `0.032362` | `290.86 s` |
+
+The fitted census-noise slopes versus total particle count are `-0.422`, `-0.444`, `-0.474`, `-0.572`, and `-0.485` in ascending velocity order. The median is `-0.474`, close to the ideal Monte Carlo slope of `-0.5`. The largest exchange-form energy residual over the convergence corpus is `2.05e-12 GJ`. The focused moving-material suite passed all `73` tests in `8.97 s` under Python 3.13 at commit `313a7d1`.
+
+The `80,000`-particle reduced case supplies `4,000` particles per zone per step; the paper configuration supplies `10,000`. Extrapolating each measured slope from `4,000` to `10,000` particles per zone predicts, but does not measure, per-zone census relative noise from `2.23%` to `8.56%`, with a `5.50%` median across the five tested velocities. This untested projection and the observed slopes are sufficient to launch the paper-scale run, but they are not paper-scale validation results.
+
+The convergence artifact is `results/moving_material_published/equilibrium/convergence/results.npz`.
+
+## Paper-scale run
+
+The resumable paper preset was launched in the background on 2026-09-25 from commit `313a7d1`:
+
+```text
+/usr/local/bin/python3.13 -u -m \
+  MG_IMC.fleck_cummings.problems.run_moving_material_published \
+  equilibrium --preset paper --resume
+```
+
+The run uses 100 zones, 10 steps, `10^6` particles per step, seed `8101`, and 12 velocities from `0` through `0.999`. It is hosted by the detached `screen` session `radtranbook-moving-equilibrium`. Its live log is `results/moving_material_published/equilibrium/paper/run.log`; atomic completed-case data are written to `results/moving_material_published/equilibrium/paper/results.npz`. The PID is recorded in `results/moving_material_published/equilibrium/paper/run.pid`. Based on the measured `80,000`-particle runtime, completion was projected at launch to require approximately `1.6 h`; that estimate is untested at paper scale.
 
 ## Next run
 
-Increase particles per step while retaining the same velocity points and seeds, then verify approximate inverse-square-root reduction in census uncertainty. The driver also needs checkpoint/resume support before the full `10^6`-particle, 10-step velocity sweep is practical.
+Monitor the active paper-scale run, then replace the projected uncertainty and pending comparison cells with measured 100-zone results. If interrupted, relaunch the same command with `--resume`; completed seed/velocity cases will be skipped.
 
 See also: [Published-problem comparisons](Moving-Material-IMC-Published-Problem-Comparisons), [validation problem definition](Moving-Material-IMC-Validation-Problems), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).

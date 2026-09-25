@@ -16,7 +16,7 @@ This page is the canonical scoreboard for RadTranBook reproductions of the three
 
 | Published problem | Paper evidence | RadTranBook status | Comparison result |
 |---|---|---|---|
-| Moving equilibrium | Eq. 60 and Fig. 1 | Reduced run complete; paper-scale run pending | Path estimator encouraging; census inconclusive |
+| Moving equilibrium | Eq. 60 and Fig. 1 | Convergence complete; paper-scale run active | Paper-scale result pending |
 | Moving blackbody face flux | Figs. 2-3 | Not yet run | Pending |
 | Modified Fleck-factor stability | Fig. 4 | Not yet run | Pending |
 
@@ -26,15 +26,15 @@ The statuses above describe full problem reproductions. Completed component evid
 
 | Published problem | Reduced diagnostic run | Full paper-scale run | Remaining work |
 |---|---|---|---|
-| Moving equilibrium | Completed at 5,000 particles per step | Not operationalized | Add convergence and checkpoint/resume, then profile `10^6` particles per step over 10 steps |
+| Moving equilibrium | Completed at 5,000, 20,000, and 80,000 particles per step | Background run active at `10^6` particles per step | Monitor the resumable run, then analyze and file the measured 100-zone results |
 | Moving blackbody face flux | Ready | Not operationalized | Add a problem driver, reconstruct and record the velocity grid, save transmitted-flux artifacts, and profile the `10^7`-particle sweep |
 | Modified Fleck-factor stability | Both factors selectable; driver pending | Not ready | Add the matched dual-run driver, temperature histories through the Fig. 4 time range, and a practical execution profile for the scattering-heavy case |
 
 The solver already exposes the census lab/fluid radiation moments, path-length tally, moving face source, transmitted boundary energy, gamma-corrected Fleck factor, and material/radiation temperature histories needed by these problems. The equilibrium driver and its first reduced artifact now exist; dedicated face-flux and stability drivers do not.
 
-The shared driver now implements the equilibrium subcommand, and the first [reduced equilibrium result](Moving-Equilibrium-Reduced-Reproduction) is recorded. Commit `55b6ed1` also adds an explicit default-on gamma correction switch so a future stability driver can select the original factor without changing production behavior.
+The shared driver implements the equilibrium subcommand, and the [reduced equilibrium and convergence results](Moving-Equilibrium-Reduced-Reproduction) are recorded. Commit `313a7d1` adds cellwise convergence metrics plus atomic case-level checkpoint/resume; the paper-scale preset is running in the background. Commit `55b6ed1` added an explicit default-on gamma correction switch so a future stability driver can select the original factor without changing production behavior.
 
-For a dimensionless reproduction while retaining the code's physical constants and using the paper's length and temperature units, use `Delta t_code = Delta t_paper/C_LIGHT`, normalize radiation energy densities and fluxes by `A_RAD`, and set the code's volumetric heat capacity to `A_RAD` times the paper's normalized `rho c_v`. This preserves `c Delta t`, `a T^4`, optical depth, and the ratio `4aT^3/(rho c_v)` entering the Fleck factor. The mapping must be verified in a reduced run before launching paper-scale jobs.
+For a dimensionless reproduction while retaining the code's physical constants and using the paper's length and temperature units, use `Delta t_code = Delta t_paper/C_LIGHT`, normalize radiation energy densities and fluxes by `A_RAD`, and set the code's volumetric heat capacity to `A_RAD` times the paper's normalized `rho c_v`. This preserves `c Delta t`, `a T^4`, optical depth, and the ratio `4aT^3/(rho c_v)` entering the Fleck factor. The reduced path estimator and particle-count sweep support this mapping; the active paper-scale run is the like-for-like test.
 
 ## Reporting contract
 

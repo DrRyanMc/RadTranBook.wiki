@@ -241,6 +241,12 @@ Commit `55b6ed1` adds `MG_IMC/fleck_cummings/problems/run_moving_material_publis
 
 The first [reduced equilibrium reproduction](Moving-Equilibrium-Reduced-Reproduction) used five velocities, three seeds, five steps, and 5,000 particles per step. The path-length estimator's maximum seed-mean fractional error was `0.018581`; the census estimator's was `0.303112`, so census and fluid-temperature agreement remain under-resolved rather than validated. All `72` focused moving-material tests passed in `9.74s` under Python 3.13.
 
+#### Phase 6e: equilibrium convergence and resumable paper run - active 2026-09-25
+
+Commit `313a7d1` adds cellwise result arrays, a particle-count sweep, atomic artifact replacement after every seed/velocity case, and `--resume` validation. The `5,000`-, `20,000`-, and `80,000`-particle reduced corpus produced census-noise slopes from `-0.422` to `-0.572`, with median `-0.474`; maximum path RMS decreased from `0.032203` to `0.006433`. All `73` focused moving-material tests passed in `8.97s` under Python 3.13.
+
+At the paper configuration's `10,000` particles per zone, extrapolation from the measured slopes predicts `2.23%` to `8.56%` per-zone census noise across the tested velocities. This is an untested projection, not a validation result. The full 100-zone, 10-step, `10^6`-particle, 12-velocity equilibrium preset was launched as a resumable background run; measured paper-scale results remain pending.
+
 ### Test plan
 
 #### Deterministic unit tests
