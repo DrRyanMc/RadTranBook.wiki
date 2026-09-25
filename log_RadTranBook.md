@@ -47,3 +47,9 @@ Chronological record of wiki activity.
 - Added cached conditional-CDF sampling of the joint moving blackbody face law with normal and tangential velocity, continuous transformed photon energy, and exact analytic lab source energy
 - Integrated independent left/right face energy-momentum injection into the transport step and its boundary conservation residuals
 - Passed 41 focused Python 3.13 tests, including seven angular-normalization configurations through normal and mixed total speeds of `0.999 c`; the full published face-flux velocity sweep remains a Phase 6 slow benchmark
+
+## [2026-09-25] update | Moving-material IMC Phase 5 population control
+- by: Ryan McClarren via codex
+- Added per-cell systematic resampling that preserves cell radiation energy and copies complete continuous-energy, three-direction-component particle records
+- Separated stochastic comb momentum changes from physical material/boundary exchanges and expanded lab/fluid radiation and event diagnostics
+- Passed 45 focused Python 3.13 tests and a five-step, two-cell/two-group bounded-population smoke run; paper-reproduction validation remains Phase 6
