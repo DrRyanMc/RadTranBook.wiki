@@ -41,3 +41,9 @@ Chronological record of wiki activity.
 - Added segmentwise Doppler opacity and fluid-group lookup, implicit capture, moving effective-scattering redistribution, cell crossing, escape/reflection accounting, and lab-frame material energy-momentum tallies
 - Added a source-plus-transport step with the gamma-corrected multigroup Fleck factor, fixed-velocity internal-energy update, and separate energy and momentum residuals
 - Passed 28 focused Python 3.13 tests, including analytic segment attenuation, velocity-discontinuity group remapping, scattering momentum telescoping, boundary loss, and closed-step conservation; moving face injection remains Phase 4 work
+
+## [2026-09-24] update | Moving-material IMC Phase 4 face sources
+- by: Ryan McClarren via codex
+- Added cached conditional-CDF sampling of the joint moving blackbody face law with normal and tangential velocity, continuous transformed photon energy, and exact analytic lab source energy
+- Integrated independent left/right face energy-momentum injection into the transport step and its boundary conservation residuals
+- Passed 41 focused Python 3.13 tests, including seven angular-normalization configurations through normal and mixed total speeds of `0.999 c`; the full published face-flux velocity sweep remains a Phase 6 slow benchmark
