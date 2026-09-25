@@ -93,10 +93,12 @@ Phase 6 began with a dedicated deterministic corpus at main commit `eb5d206`. Al
 
 The [Phase 6b statistical corpus](Moving-Material-IMC-Statistical-Validation) subsequently passed all `7` repeated-seed tests at main commit `ac2636a`. It covers stationary and moving volume moments, equilibrium moments, multigroup fractions, stationary and moving face moments, exact seed replay across Python and Numba RNGs, and `3,000`-to-`12,000`-particle error scaling.
 
-These results do not reproduce the equilibrium, face-flux, or modified-Fleck-factor paper problems. Stationary-solver regression and paper-scale reproduction remain separate validation tiers.
+The [Phase 6c stationary regression](Moving-Material-IMC-Stationary-Regression) passed all `4` tests at main commit `43386a8`. It includes a matched high-level gray slab step and a geometry-normalized comparison with the stationary multigroup emission kernel.
+
+These results do not reproduce the equilibrium, face-flux, or modified-Fleck-factor paper problems. Paper-scale reproduction remains the final validation tier.
 
 The paper-scale particle counts and full velocity sweep are slow benchmarks, not default continuous-integration settings. Continuous integration uses representative velocity cases and acceptance bands established by repeated-seed convergence; the full configurations remain the final reproduction standard.
 
 Phase 4 now covers the component-level face-source checks: stationary cosine recovery over repeated seeds, analytic angular normalization through normal/tangential speeds of `0.999 c`, an independently integrated mixed-velocity angular moment, right-face orientation, and boundary energy-momentum conservation. This does not complete item 4 above: the full source-reported velocity grid and paper-scale `10^6`-particle face-flux reproduction remain pending slow benchmarks.
 
-See also: [Deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), [implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).
+See also: [Deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), [stationary regression](Moving-Material-IMC-Stationary-Regression), [implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).

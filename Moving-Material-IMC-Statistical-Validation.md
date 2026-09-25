@@ -47,10 +47,10 @@ Commit `ac2636a` adds `seed_moving_imc_random`, which validates the seed and syn
 
 The normal confidence bands assume the central-limit approximation for pooled sample means; they are not distribution-free guarantees. The convergence interval is deliberately broad because it compares only 12 fixed seed pairs. This tier validates source statistics at stationary and representative moderate moving states, not the near-light-speed face-flux sweep or complete time-dependent solver behavior.
 
-Stationary-solver regression and the three [paper validation problems](Moving-Material-IMC-Validation-Problems) remain open.
+The subsequent [stationary-solver regression](Moving-Material-IMC-Stationary-Regression) is complete. The three [paper validation problems](Moving-Material-IMC-Validation-Problems) remain open.
 
 ## Conclusion
 
-The repeated-seed source samplers satisfy the Phase 6b moment, group-fraction, deterministic-energy, reproducibility, and Monte Carlo error-scaling checks at commit `ac2636a`. The next validation tier is zero-velocity regression against the existing stationary gray and multigroup solvers.
+The repeated-seed source samplers satisfy the Phase 6b moment, group-fraction, deterministic-energy, reproducibility, and Monte Carlo error-scaling checks at commit `ac2636a`. The subsequent zero-velocity regression against the stationary gray and multigroup implementations is recorded separately.
 
-See also: [Deterministic validation](Moving-Material-IMC-Deterministic-Validation), [validation problems](Moving-Material-IMC-Validation-Problems), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), and [moving thermal sources](Moving-Material-Thermal-Sources).
+See also: [Stationary regression](Moving-Material-IMC-Stationary-Regression), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [validation problems](Moving-Material-IMC-Validation-Problems), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), and [moving thermal sources](Moving-Material-Thermal-Sources).

@@ -32,3 +32,4 @@ Catalog of all wiki pages, organized by category.
 ## Validation results
 - [Moving-Material IMC Deterministic Validation](Moving-Material-IMC-Deterministic-Validation) — Phase 6 frame, transport, boundary, conservation, and population-control results
 - [Moving-Material IMC Statistical Validation](Moving-Material-IMC-Statistical-Validation) — Repeated-seed source moments, group fractions, reproducibility, and convergence results
+- [Moving-Material IMC Stationary Regression](Moving-Material-IMC-Stationary-Regression) — Zero-velocity gray slab and multigroup source comparisons

@@ -227,6 +227,14 @@ Twelve-seed ensembles with `12,000` particles per seed verify stationary and mov
 
 Phase 6 still requires stationary-solver regression and reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems.
 
+#### Phase 6c: stationary-limit regression - completed 2026-09-25
+
+The zero-velocity results are recorded in [Moving-Material IMC Stationary Regression](Moving-Material-IMC-Stationary-Regression). At main commit `43386a8`, all `4` stationary-regression tests passed in `12.58s`, and the complete focused moving-material suite passed all `70` tests in `8.52s` under Python 3.13.
+
+The moving solver matches the stationary gray slab transport kernel and high-level step for prescribed zero-velocity particles, including temperature, radiation energy, leakage, and energy residual. Its zero-velocity equilibrium, volume, and face source energies also match the gray samplers. A unit-volume comparison with the stationary spherical multigroup emission kernel verifies total and groupwise source energy without conflating slab and spherical trajectories.
+
+Phase 6 now requires reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems.
+
 ### Test plan
 
 #### Deterministic unit tests
@@ -272,6 +280,7 @@ Deterministic tests should use tight floating-point tolerances. Monte Carlo acce
 - `MG_IMC/fleck_cummings/tests/test_material_motion_population.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_deterministic_validation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_statistical_validation.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_stationary_regression.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_conservation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_paper_problems.py`
 
@@ -287,4 +296,4 @@ Modifying the spherical solver in place is rejected for the first implementation
 - Spherical material motion is required; then derive the symmetry restrictions and moving-boundary treatment rather than reusing the slab face logic.
 - The conditional face-source CDF is inaccurate or inefficient near light speed; then replace it with a more specialized sampler while keeping the same verified distribution.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), and [statistical validation](Moving-Material-IMC-Statistical-Validation).
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).
