@@ -71,3 +71,9 @@ Chronological record of wiki activity.
 - Added exact zero-velocity transport and high-level slab-step comparisons with the stationary gray solver, including temperature, radiation energy, leakage, and residual
 - Added zero-velocity gray source-energy checks and a unit-volume spectral comparison with the stationary multigroup emission kernel
 - Passed all 4 stationary-regression tests and all 70 focused moving-material tests at main commit `43386a8`; the published moving-material problems remain the final validation tier
+
+## [2026-09-25] create | Published-problem comparison scoreboard
+- by: Ryan McClarren via codex
+- Created a dedicated comparison page for the moving-equilibrium, moving-face-flux, and modified-Fleck-factor stability reproductions
+- Separated paper-reported targets from RadTranBook measurements and marked every full reproduction as not yet run
+- Defined the provenance, uncertainty, configuration, artifact, and like-for-like comparison fields required when results are added
