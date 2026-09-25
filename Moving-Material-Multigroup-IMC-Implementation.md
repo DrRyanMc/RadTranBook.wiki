@@ -235,6 +235,12 @@ The moving solver matches the stationary gray slab transport kernel and high-lev
 
 Phase 6 now requires reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems. Their source targets and future measurements are organized in the [published-problem comparison scoreboard](Moving-Material-IMC-Published-Problem-Comparisons).
 
+#### Phase 6d: published-problem driver and reduced equilibrium - completed 2026-09-25
+
+Commit `55b6ed1` adds `MG_IMC/fleck_cummings/problems/run_moving_material_published.py` with reduced and paper equilibrium presets, self-describing result artifacts, velocity/seed/particle overrides, and the physical-to-normalized mapping. It also adds a default-on `include_gamma_in_fleck` switch for future original-versus-corrected stability runs and a well-conditioned exchange-form energy residual for the paper's enormous heat capacity.
+
+The first [reduced equilibrium reproduction](Moving-Equilibrium-Reduced-Reproduction) used five velocities, three seeds, five steps, and 5,000 particles per step. The path-length estimator's maximum seed-mean fractional error was `0.018581`; the census estimator's was `0.303112`, so census and fluid-temperature agreement remain under-resolved rather than validated. All `72` focused moving-material tests passed in `9.74s` under Python 3.13.
+
 ### Test plan
 
 #### Deterministic unit tests
@@ -281,6 +287,8 @@ Deterministic tests should use tight floating-point tolerances. Monte Carlo acce
 - `MG_IMC/fleck_cummings/tests/test_material_motion_deterministic_validation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_statistical_validation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_stationary_regression.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_published_driver.py`
+- `MG_IMC/fleck_cummings/problems/run_moving_material_published.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_conservation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_paper_problems.py`
 
@@ -296,4 +304,4 @@ Modifying the spherical solver in place is rejected for the first implementation
 - Spherical material motion is required; then derive the symmetry restrictions and moving-boundary treatment rather than reusing the slab face logic.
 - The conditional face-source CDF is inaccurate or inefficient near light speed; then replace it with a more specialized sampler while keeping the same verified distribution.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [published-problem comparisons](Moving-Material-IMC-Published-Problem-Comparisons), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [published-problem comparisons](Moving-Material-IMC-Published-Problem-Comparisons), [reduced equilibrium reproduction](Moving-Equilibrium-Reduced-Reproduction), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).

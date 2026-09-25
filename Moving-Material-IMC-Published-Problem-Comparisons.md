@@ -16,7 +16,7 @@ This page is the canonical scoreboard for RadTranBook reproductions of the three
 
 | Published problem | Paper evidence | RadTranBook status | Comparison result |
 |---|---|---|---|
-| Moving equilibrium | Eq. 60 and Fig. 1 | Not yet run | Pending |
+| Moving equilibrium | Eq. 60 and Fig. 1 | Reduced run complete; paper-scale run pending | Path estimator encouraging; census inconclusive |
 | Moving blackbody face flux | Figs. 2-3 | Not yet run | Pending |
 | Modified Fleck-factor stability | Fig. 4 | Not yet run | Pending |
 
@@ -26,11 +26,13 @@ The statuses above describe full problem reproductions. Completed component evid
 
 | Published problem | Reduced diagnostic run | Full paper-scale run | Remaining work |
 |---|---|---|---|
-| Moving equilibrium | Ready | Not operationalized | Add a problem driver, estimator normalization, artifact output, velocity sweep, and a practical execution profile for `10^6` particles per step over 10 steps |
+| Moving equilibrium | Completed at 5,000 particles per step | Not operationalized | Add convergence and checkpoint/resume, then profile `10^6` particles per step over 10 steps |
 | Moving blackbody face flux | Ready | Not operationalized | Add a problem driver, reconstruct and record the velocity grid, save transmitted-flux artifacts, and profile the `10^7`-particle sweep |
-| Modified Fleck-factor stability | Corrected-factor case only | Not ready | Add a validation-only original-Fleck-factor option, matched dual-run driver, temperature histories through the Fig. 4 time range, and a practical execution profile for the scattering-heavy case |
+| Modified Fleck-factor stability | Both factors selectable; driver pending | Not ready | Add the matched dual-run driver, temperature histories through the Fig. 4 time range, and a practical execution profile for the scattering-heavy case |
 
-The solver already exposes the census lab/fluid radiation moments, path-length tally, moving face source, transmitted boundary energy, gamma-corrected Fleck factor, and material/radiation temperature histories needed by these problems. No dedicated published-problem driver or result artifact exists yet.
+The solver already exposes the census lab/fluid radiation moments, path-length tally, moving face source, transmitted boundary energy, gamma-corrected Fleck factor, and material/radiation temperature histories needed by these problems. The equilibrium driver and its first reduced artifact now exist; dedicated face-flux and stability drivers do not.
+
+The shared driver now implements the equilibrium subcommand, and the first [reduced equilibrium result](Moving-Equilibrium-Reduced-Reproduction) is recorded. Commit `55b6ed1` also adds an explicit default-on gamma correction switch so a future stability driver can select the original factor without changing production behavior.
 
 For a dimensionless reproduction while retaining the code's physical constants and using the paper's length and temperature units, use `Delta t_code = Delta t_paper/C_LIGHT`, normalize radiation energy densities and fluxes by `A_RAD`, and set the code's volumetric heat capacity to `A_RAD` times the paper's normalized `rho c_v`. This preserves `c Delta t`, `a T^4`, optical depth, and the ratio `4aT^3/(rho c_v)` entering the Fleck factor. The mapping must be verified in a reduced run before launching paper-scale jobs.
 
@@ -69,9 +71,9 @@ The dimensionless form is used because the paper's Eq. 60 includes an apparent e
 
 | Quantity | Published target | RadTranBook measurement | Difference |
 |---|---|---|---|
-| Fluid radiation temperature after 10 steps | `T_r,F = 1` | Not yet run | Not computed |
-| Lab census energy density | `a T^4 gamma^2(1+beta^2/3)` | Not yet run | Not computed |
-| Lab path-length energy density | Same analytic curve | Not yet run | Not computed |
+| Fluid radiation temperature after 10 steps | `T_r,F = 1` | Paper scale not yet run; reduced maximum mean absolute error `0.117916` after 5 steps | Reduced result inconclusive |
+| Lab census energy density | `a T^4 gamma^2(1+beta^2/3)` | Paper scale not yet run; reduced maximum mean fractional error `0.303112` | Reduced result inconclusive |
+| Lab path-length energy density | Same analytic curve | Paper scale not yet run; reduced maximum mean fractional error `0.018581` | Reduced result encouraging |
 | Velocity coverage | Through `0.999 c` | Not yet run | Not computed |
 
 ### Implementation mapping
@@ -134,10 +136,10 @@ The paper reports growing material-temperature oscillations with the original Fl
 
 ### Implementation mapping
 
-The production moving solver currently uses the gamma-corrected factor `f = 1/(1 + theta gamma beta_FC c sigma_P Delta t)`. The reproduction needs a controlled validation-only option for the original factor with `gamma` omitted so both algorithms can run from otherwise identical configurations. That option must not silently change the production default.
+The production moving solver uses the gamma-corrected factor `f = 1/(1 + theta gamma beta_FC c sigma_P Delta t)`. Commit `55b6ed1` adds a default-on `include_gamma_in_fleck` switch; setting it false selects the original factor for a controlled validation run without changing the production default. The matched stability driver remains to be implemented.
 
 ## Update procedure
 
 When a published problem runs, replace only its pending cells, add the exact configuration and artifact links beneath that section, and retain unfavorable or inconclusive results. If a RadTranBook setup differs from the paper because a paper detail is unavailable, record the difference before interpreting agreement.
 
-See also: [Validation problem definitions](Moving-Material-IMC-Validation-Problems), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).
+See also: [Reduced equilibrium reproduction](Moving-Equilibrium-Reduced-Reproduction), [validation problem definitions](Moving-Material-IMC-Validation-Problems), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).
