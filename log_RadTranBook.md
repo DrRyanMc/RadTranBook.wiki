@@ -59,3 +59,9 @@ Chronological record of wiki activity.
 - Added a dedicated Phase 6 deterministic corpus covering ultra-relativistic frame transforms, analytic equilibrium moments, wall momentum balance, face-flux limiting cases, segment transport, and population control
 - Passed all 31 deterministic tests in 2.62s at main commit `eb5d206`; the full focused moving-material suite passed all 59 tests in 4.24s under Python 3.13
 - Recorded statistical sampler convergence, stationary-solver regression, and paper-problem reproduction as the remaining validation tiers
+
+## [2026-09-25] update | Moving-material IMC statistical validation
+- by: Ryan McClarren via codex
+- Added 12-seed volume, equilibrium, and face-source ensemble checks with simultaneous `99.9%` confidence bands and `3,000`-to-`12,000`-particle convergence tests
+- Found that Python seeding did not reset the inherited Numba Planck RNG; added a synchronized seed contract and exact full-particle-record replay test
+- Passed all 7 statistical tests and all 66 focused moving-material tests at main commit `ac2636a`; stationary regression and paper-problem reproduction remain open
