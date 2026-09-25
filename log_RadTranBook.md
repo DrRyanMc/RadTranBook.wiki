@@ -83,3 +83,10 @@ Chronological record of wiki activity.
 - Classified equilibrium and face-flux reduced runs as ready while retaining all full paper-scale reproductions as not yet operationalized
 - Identified the missing original-Fleck-factor switch as a blocker for the matched stability comparison
 - Recorded the physical-to-normalized time, radiation, and heat-capacity mapping that must be verified before paper-scale execution
+
+## [2026-09-25] update | Reduced moving-equilibrium reproduction
+- by: Ryan McClarren via codex
+- Added a shared published-problem driver with reduced and paper equilibrium presets, self-describing artifacts, and normalized diagnostics
+- Added validation-only original-Fleck-factor selection and an exchange-form energy residual conditioned for the paper's `10^51` heat capacity
+- On the five-velocity, three-seed reduced corpus, measured maximum seed-mean errors of `0.018581` for the path estimator, `0.303112` for the census estimator, and `0.117916` for fluid radiation temperature
+- Passed all `72` focused moving-material tests in `9.74s` at main commit `55b6ed1`; the full paper-scale equilibrium run remains pending
