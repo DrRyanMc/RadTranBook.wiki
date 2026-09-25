@@ -49,6 +49,6 @@ This tier does not establish convergence of the volume or face angular samplers,
 
 ## Conclusion
 
-The deterministic implementation contracts in the [moving-material multigroup decision](Moving-Material-Multigroup-IMC-Implementation) are satisfied at commit `eb5d206`. The next validation tier is repeated-seed statistical testing of the source samplers, followed by stationary regression and the published equilibrium, face-flux, and stability problems.
+The deterministic implementation contracts in the [moving-material multigroup decision](Moving-Material-Multigroup-IMC-Implementation) are satisfied at commit `eb5d206`. The subsequent [repeated-seed statistical tier](Moving-Material-IMC-Statistical-Validation) is also complete; stationary regression and the published equilibrium, face-flux, and stability problems remain open.
 
-See also: [Validation problems](Moving-Material-IMC-Validation-Problems), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), and [moving Fleck factor](Moving-Material-Fleck-Factor).
+See also: [Statistical validation](Moving-Material-IMC-Statistical-Validation), [validation problems](Moving-Material-IMC-Validation-Problems), [implementation decision](Moving-Material-Multigroup-IMC-Implementation), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), and [moving Fleck factor](Moving-Material-Fleck-Factor).

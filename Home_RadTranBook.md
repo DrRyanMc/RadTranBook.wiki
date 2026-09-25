@@ -31,6 +31,7 @@ Welcome to the project wiki. This is an LLM-maintained knowledge base that grows
 ### Validation results
 
 - [Moving-Material IMC Deterministic Validation](Moving-Material-IMC-Deterministic-Validation) — Exact component contracts and recorded Phase 6 results
+- [Moving-Material IMC Statistical Validation](Moving-Material-IMC-Statistical-Validation) — Repeated-seed source-sampling results and convergence checks
 
 ## Getting Started
 
