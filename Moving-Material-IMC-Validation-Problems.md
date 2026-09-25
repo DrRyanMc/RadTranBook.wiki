@@ -89,4 +89,6 @@ The final item is a project extension inferred from the source equations and cur
 
 The paper-scale particle counts and full velocity sweep are slow benchmarks, not default continuous-integration settings. Continuous integration uses representative velocity cases and acceptance bands established by repeated-seed convergence; the full configurations remain the final reproduction standard.
 
+Phase 4 now covers the component-level face-source checks: stationary cosine recovery over repeated seeds, analytic angular normalization through normal/tangential speeds of `0.999 c`, an independently integrated mixed-velocity angular moment, right-face orientation, and boundary energy-momentum conservation. This does not complete item 4 above: the full source-reported velocity grid and paper-scale `10^6`-particle face-flux reproduction remain pending slow benchmarks.
+
 See also: [Implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).

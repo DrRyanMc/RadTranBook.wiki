@@ -174,6 +174,26 @@ Result: `28 passed in 3.81s` on the focused Python 3.13 moving-material suite. T
 
 An additional manual two-cell, two-group, two-step reflected run used 3,000 initial particles and 2,000 volume-source target particles per step, with cell velocities `(0.2,0,0)c` and `(-0.15,0.1,0)c`. Both steps reported exactly zero energy residual at printed precision; maximum absolute momentum residuals were `5.25e-20` and `9.83e-20 GJ ns/cm`. This smoke run is supplementary and is not a replacement for the focused regression tests.
 
+#### Phase 4: moving face sources - implemented 2026-09-24
+
+Implemented:
+
+- `sample_moving_face_source` samples the paper's joint lab density `mu/D_L^4` in face-local coordinates, with `mu` along the inward normal and `phi = 0` along the tangential material velocity. Left and right faces use the velocity of their adjacent material cells.
+- `FaceAngularTable` uses a quartic endpoint-clustered `mu` grid and uniform `phi` grid to build a marginal `mu` CDF and conditional `phi` CDFs. Production defaults are 1,025 `mu` points and 2,049 `phi` points. A four-entry least-recently-used cache bounds memory while reusing tables for recurring boundary velocities.
+- Each face particle receives equal lab weight from the analytic energy `E_face,L = (a c T^4/4) gamma^2 F(v) Delta t`. Fluid Planck photon energy is transformed to the lab using the sampled direction, and the full lab direction, continuous energy, boundary position, birth time, and adjacent cell are retained.
+- The published flux polynomial is evaluated in the algebraically equivalent form `F = q(1+x)^3(3-x)/3`, where `q = sqrt(1-beta_t^2)` and `x = beta_n/q`. This avoids subtractive cancellation for material moving almost directly away from the face.
+- `step` accepts independent left/right temperatures and particle targets, adds their sampled energy and momentum as external boundary injection, and includes injection, escape, and reflecting-wall terms with the correct signs in the separate conservation residuals. Prescribed nonthermal external sources remain outside the current moving solver.
+
+Verification command:
+
+```text
+/usr/local/bin/python3.13 -m pytest -q MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py MG_IMC/fleck_cummings/tests/test_material_motion_sources.py MG_IMC/fleck_cummings/tests/test_material_motion_transport.py MG_IMC/fleck_cummings/tests/test_material_motion_boundaries.py
+```
+
+Result: `41 passed in 3.57s` on the focused Python 3.13 moving-material suite. The 13 Phase 4 cases include three 30,000-particle stationary seeds, a 60,000-particle mixed case with `(beta_n,beta_t) = (0.4,0.3)` checked against independent Gauss-Legendre angular quadrature, right-face orientation at global velocity `(0.2,0.3,0)c`, and a 4,000-particle face-injection conservation step. Total face energy is deterministic because particles have equal lab weight; statistical angular checks use six-standard-error bands.
+
+The numerical CDF normalization was compared with `pi gamma^6 F(v)` for seven configurations: stationary; `(beta_t,beta_n) = (0.3,0.4)`, `(0.9,0)`, `(0,0.9)`, `(0,0.999)`, `(0,-0.999)`; and a mixed direction of total speed `0.999 c` with `beta_t = 0.6`. All passed the asserted `2.5e-4` relative tolerance with the production table. The full published face-flux velocity grid and paper-scale particle count have not yet been run; those remain Phase 6 validation rather than being implied by the component sampler tests.
+
 ### Test plan
 
 #### Deterministic unit tests

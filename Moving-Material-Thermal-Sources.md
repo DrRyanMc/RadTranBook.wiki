@@ -62,15 +62,25 @@ F(v) = sqrt(1-beta_x^2) + (8/3) beta_z
        - beta_z^4/[3(1-beta_x^2)^(3/2)].
 ```
 
+For numerical evaluation, let `q = sqrt(1-beta_x^2)` and `x = beta_z/q`. The same expression factors as
+
+```text
+F(v) = q (1+x)^3 (3-x) / 3.
+```
+
+The factored form avoids cancellation as `x -> -1`, when material moves almost directly away from the emitting face.
+
 The one-sided flux is `(a c T^4/4) gamma^2 F(v)` (Eq. 32). At zero velocity this reduces to the stationary blackbody flux and cosine angular law.
 
 ## Numerical considerations
 
 The angular density becomes sharply peaked at high velocity. The paper's face-flux test shows increased Monte Carlo error when the material moves rapidly away from the face, leaving few crossing particles, or when the total speed is close to `c`, where beaming is strongest. Source sampling should therefore be tested for normalization and may need rejection, tabulation, or inversion methods whose efficiency is monitored as `beta -> 1`.
 
+The RadTranBook Phase 4 implementation uses a reusable numerical inverse CDF rather than rejection. It tabulates the marginal `mu` distribution and a conditional `phi` CDF at each `mu` node. The `mu` grid is quartically clustered at both endpoints to resolve the normal beam near `beta_n = 0.999`; `phi` remains uniform to resolve tangential beaming around `phi = 0`. Tables are cached by local normal/tangential velocity and resolution with a bounded four-table cache.
+
 ## Repository implications
 
-In the current gray 1-D solver, `emitted_particles` samples isotropic `mu` and `create_boundary` samples the stationary half-Lambertian law; these are direct replacement points. The 2-D boundary samplers already establish face-local normal and tangential directions, but their stationary angular draw must be generalized. All source routines should consume the same velocity and transformation helpers used by transport in [material-motion IMC](Material-Motion-Corrections-for-IMC).
+The new 1-D moving multigroup solver implements the generalized face law in `sample_moving_face_source`; the current gray 1-D solver retains its stationary half-Lambertian `create_boundary`. The 2-D boundary samplers already establish face-local normal and tangential directions, but remain stationary. Any later generalization should consume the same velocity and transformation helpers used by transport in [material-motion IMC](Material-Motion-Corrections-for-IMC).
 
 The source energy and angular laws are separately checked by the [equilibrium and face-flux validation problems](Moving-Material-IMC-Validation-Problems).
 
