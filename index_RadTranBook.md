@@ -28,3 +28,6 @@ Catalog of all wiki pages, organized by category.
 
 ## Decisions
 - [Moving-Material Multigroup IMC Implementation](Moving-Material-Multigroup-IMC-Implementation) — New 1-D slab solver architecture, frame contracts, momentum tallies, implementation phases, and test plan
+
+## Validation results
+- [Moving-Material IMC Deterministic Validation](Moving-Material-IMC-Deterministic-Validation) — Phase 6 frame, transport, boundary, conservation, and population-control results

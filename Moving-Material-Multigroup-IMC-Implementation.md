@@ -213,6 +213,12 @@ Result: `45 passed in 3.61s` on the focused Python 3.13 moving-material suite. T
 
 A supplementary five-step, two-cell/two-group reflected run used 1,200 initial particles, 800 target volume-source particles per step, a population target of 1,000, and velocities `(0.2,0,0)c` and `(-0.15,0.1,0)c`. Pre-comb counts were 2,002 on the first step and 1,801 thereafter; every post-comb count was 1,000. Across those five steps, the largest absolute population energy change was `1.36e-16 GJ`, the largest absolute physical energy residual was `7.15e-15 GJ`, and the largest physical momentum-residual component was `1.02e-19 GJ ns/cm`. The largest explicitly reported stochastic population-control momentum change was `7.85e-6 GJ ns/cm`; it is sampling perturbation, not a hidden material exchange.
 
+#### Phase 6a: deterministic validation - completed 2026-09-25
+
+The first validation tier is complete and recorded in [Moving-Material IMC Deterministic Validation](Moving-Material-IMC-Deterministic-Validation). At main commit `eb5d206`, the dedicated deterministic corpus passed all `31` tests in `2.62s` under Python 3.13. The full focused moving-material suite passed all `59` tests in `4.24s`.
+
+This tier extends the earlier phase tests with structured ultra-relativistic frame round trips through `0.999999 c`, analytic equilibrium moment transformations, exact specular-wall momentum balance, and cancellation-resistant face-flux special cases. Phase 6 still requires statistical source-sampler convergence, stationary-solver regression, and reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems.
+
 ### Test plan
 
 #### Deterministic unit tests
@@ -256,6 +262,7 @@ Deterministic tests should use tight floating-point tolerances. Monte Carlo acce
 - `MG_IMC/fleck_cummings/tests/test_material_motion_transport.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_boundaries.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_population.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_deterministic_validation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_conservation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_paper_problems.py`
 
@@ -271,4 +278,4 @@ Modifying the spherical solver in place is rejected for the first implementation
 - Spherical material motion is required; then derive the symmetry restrictions and moving-boundary treatment rather than reusing the slab face logic.
 - The conditional face-source CDF is inaccurate or inefficient near light speed; then replace it with a more specialized sampler while keeping the same verified distribution.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), and [validation problems](Moving-Material-IMC-Validation-Problems).
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), and [deterministic validation](Moving-Material-IMC-Deterministic-Validation).

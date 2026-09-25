@@ -28,6 +28,10 @@ Welcome to the project wiki. This is an LLM-maintained knowledge base that grows
 
 - [Moving-Material Multigroup IMC Implementation](Moving-Material-Multigroup-IMC-Implementation) — Architecture and verification plan for the new solver
 
+### Validation results
+
+- [Moving-Material IMC Deterministic Validation](Moving-Material-IMC-Deterministic-Validation) — Exact component contracts and recorded Phase 6 results
+
 ## Getting Started
 
 Ask your LLM to ingest key project documents:

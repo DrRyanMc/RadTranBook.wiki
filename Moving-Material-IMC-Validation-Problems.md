@@ -13,7 +13,7 @@ dependsOn:
 
 Gentile and Morel test equilibrium frame transformations, moving blackbody face flux, and stability of the gamma-corrected Fleck factor.
 
-All results below are reported by the [2011 source](Gentile-Morel-2011-Material-Motion-Corrections); RadTranBook has not yet reproduced them.
+The three paper-problem results below are reported by the [2011 source](Gentile-Morel-2011-Material-Motion-Corrections) and have not yet been reproduced at full scale. RadTranBook's completed component-level checks are recorded in [deterministic validation](Moving-Material-IMC-Deterministic-Validation).
 
 ## Moving equilibrium
 
@@ -87,8 +87,14 @@ The adopted [implementation and test plan](Moving-Material-Multigroup-IMC-Implem
 
 The final item is a project extension inferred from the source equations and current multigroup code, not a validation problem reported in the paper.
 
+## Deterministic validation status
+
+Phase 6 began with a dedicated deterministic corpus at main commit `eb5d206`. All `31` tests passed in `2.62s` under Python 3.13, and the full focused moving-material suite passed all `59` tests in `4.24s`. The corpus verifies the component contracts behind regression-order items 1, 2, and 6, together with exact transport, boundary, conservation, and population-control accounting. See [the recorded configuration and acceptance tolerances](Moving-Material-IMC-Deterministic-Validation).
+
+These results do not reproduce the equilibrium, face-flux, or modified-Fleck-factor paper problems. Statistical sampler convergence, stationary-solver regression, and paper-scale reproduction remain separate validation tiers.
+
 The paper-scale particle counts and full velocity sweep are slow benchmarks, not default continuous-integration settings. Continuous integration uses representative velocity cases and acceptance bands established by repeated-seed convergence; the full configurations remain the final reproduction standard.
 
 Phase 4 now covers the component-level face-source checks: stationary cosine recovery over repeated seeds, analytic angular normalization through normal/tangential speeds of `0.999 c`, an independently integrated mixed-velocity angular moment, right-face orientation, and boundary energy-momentum conservation. This does not complete item 4 above: the full source-reported velocity grid and paper-scale `10^6`-particle face-flux reproduction remain pending slow benchmarks.
 
-See also: [Implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).
+See also: [Deterministic validation](Moving-Material-IMC-Deterministic-Validation), [implementation plan](Moving-Material-Multigroup-IMC-Implementation), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), and [Fleck factor](Moving-Material-Fleck-Factor).
