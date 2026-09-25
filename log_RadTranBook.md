@@ -90,3 +90,10 @@ Chronological record of wiki activity.
 - Added validation-only original-Fleck-factor selection and an exchange-form energy residual conditioned for the paper's `10^51` heat capacity
 - On the five-velocity, three-seed reduced corpus, measured maximum seed-mean errors of `0.018581` for the path estimator, `0.303112` for the census estimator, and `0.117916` for fluid radiation temperature
 - Passed all `72` focused moving-material tests in `9.74s` at main commit `55b6ed1`; the full paper-scale equilibrium run remains pending
+
+## [2026-09-25] update | Moving-equilibrium particle convergence
+- by: Ryan McClarren via codex
+- Measured the reduced 20-zone problem at `5,000`, `20,000`, and `80,000` particles per step over five velocities and three seeds, with census-noise slopes from `-0.422` to `-0.572` and median `-0.474`
+- Reduced maximum central-region path RMS from `0.032203` to `0.006433`; the untested paper-density census-noise projection is `2.23%` to `8.56%`
+- Added atomic per-case artifacts and validated `--resume` behavior at main commit `313a7d1`; all `73` focused moving-material tests passed in `8.97s`
+- Launched the 100-zone, 10-step, `10^6`-particle, 12-velocity paper preset as a resumable background run; measured results remain pending
