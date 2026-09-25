@@ -233,7 +233,7 @@ The zero-velocity results are recorded in [Moving-Material IMC Stationary Regres
 
 The moving solver matches the stationary gray slab transport kernel and high-level step for prescribed zero-velocity particles, including temperature, radiation energy, leakage, and energy residual. Its zero-velocity equilibrium, volume, and face source energies also match the gray samplers. A unit-volume comparison with the stationary spherical multigroup emission kernel verifies total and groupwise source energy without conflating slab and spherical trajectories.
 
-Phase 6 now requires reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems.
+Phase 6 now requires reproduction of the published equilibrium, face-flux, and Fleck-factor stability problems. Their source targets and future measurements are organized in the [published-problem comparison scoreboard](Moving-Material-IMC-Published-Problem-Comparisons).
 
 ### Test plan
 
@@ -296,4 +296,4 @@ Modifying the spherical solver in place is rejected for the first implementation
 - Spherical material motion is required; then derive the symmetry restrictions and moving-boundary treatment rather than reusing the slab face logic.
 - The conditional face-source CDF is inaccurate or inefficient near light speed; then replace it with a more specialized sampler while keeping the same verified distribution.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).
+See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [moving thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [moving Fleck factor](Moving-Material-Fleck-Factor), [validation problems](Moving-Material-IMC-Validation-Problems), [published-problem comparisons](Moving-Material-IMC-Published-Problem-Comparisons), [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression).

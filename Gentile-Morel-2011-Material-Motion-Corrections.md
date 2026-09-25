@@ -43,7 +43,7 @@ The paper reports three [validation problems](Moving-Material-IMC-Validation-Pro
 2. A 100-zone face-flux problem using `10^7` particles tests normal and tangential velocity components with magnitudes through `0.999 c`; its fractional error is about `O(0.01)` except where relativistic beaming produces poor Monte Carlo statistics (pp. 16-18, Figs. 2-3).
 3. A one-zone slab at `0.9 c`, with `sigma_F = 100`, `c_v = rho = 1`, `Delta t = 1`, and `10^6` particles, is unstable with the original Fleck factor for implicitness parameter `alpha <= 1/2` but remains stable with Eq. 54 (pp. 17-19, Fig. 4).
 
-These are reported paper results, not yet reproduced in the RadTranBook code.
+These are reported paper results, not yet reproduced in the RadTranBook code. Their configurations and future measured comparisons are tracked in the [published-problem comparison scoreboard](Moving-Material-IMC-Published-Problem-Comparisons).
 
 ## Intersection with RadTranBook
 
@@ -57,4 +57,4 @@ The repository already separates Fleck-factor calculation, material emission, bo
 
 Local PDF: `/Users/ryanmcclarren/Downloads/48031827.pdf`.
 
-See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [Fleck factor](Moving-Material-Fleck-Factor), and [validation problems](Moving-Material-IMC-Validation-Problems).
+See also: [Published-problem comparisons](Moving-Material-IMC-Published-Problem-Comparisons), [Material-motion IMC](Material-Motion-Corrections-for-IMC), [frame handling](Lab-and-Fluid-Frame-IMC), [thermal sources](Moving-Material-Thermal-Sources), [operator splitting](Operator-Split-Radiation-Hydrodynamics-Coupling), [Fleck factor](Moving-Material-Fleck-Factor), and [validation problems](Moving-Material-IMC-Validation-Problems).
