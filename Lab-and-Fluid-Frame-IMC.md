@@ -61,6 +61,8 @@ The paper's Eq. 60 prints an additional `/c^2` on `beta^2` even though Eq. 6 def
 
 ## Repository implications
 
-The current gray 1-D solver carries lab-like particle weights, directions, positions, and times but no material velocity or momentum tally. The multigroup solver also carries photon energies and groups, making it the eventual target for exact Doppler-dependent opacity lookup. The first implementation should centralize these transformations in tested helpers so [thermal source sampling](Moving-Material-Thermal-Sources), transport, and diagnostics use identical conventions.
+The stationary gray 1-D solver carries lab-like particle weights, directions, positions, and times but no material velocity or momentum tally. The [moving multigroup implementation](Moving-Material-Multigroup-IMC-Implementation) now centralizes the transformations in tested helpers used by thermal sources, segment transport, and diagnostics. Its state retains continuous lab photon energy as authoritative, recomputes the fluid interaction group on every segment, and stores cellwise radiation energy and three-component momentum in both frames.
+
+Population control copies the full lab-frame particle record and then recomputes these moments. It preserves cell energy but introduces a sampled momentum change because selected directions are not altered to enforce momentum. The solver reports that change explicitly and provides both raw conservation residuals and physical residuals with the measured resampling perturbation separated.
 
 See also: [Material-motion IMC](Material-Motion-Corrections-for-IMC), [Gentile and Morel 2011](Gentile-Morel-2011-Material-Motion-Corrections), [moving thermal sources](Moving-Material-Thermal-Sources), [operator-split coupling](Operator-Split-Radiation-Hydrodynamics-Coupling), and [validation problems](Moving-Material-IMC-Validation-Problems).

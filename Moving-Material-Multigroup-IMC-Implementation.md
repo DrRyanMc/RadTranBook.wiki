@@ -194,6 +194,25 @@ Result: `41 passed in 3.57s` on the focused Python 3.13 moving-material suite. T
 
 The numerical CDF normalization was compared with `pi gamma^6 F(v)` for seven configurations: stationary; `(beta_t,beta_n) = (0.3,0.4)`, `(0.9,0)`, `(0,0.9)`, `(0,0.999)`, `(0,-0.999)`; and a mixed direction of total speed `0.999 c` with `beta_t = 0.6`. All passed the asserted `2.5e-4` relative tolerance with the production table. The full published face-flux velocity grid and paper-scale particle count have not yet been run; those remain Phase 6 validation rather than being implied by the component sampler tests.
 
+#### Phase 5: population control and diagnostics - implemented 2026-09-25
+
+Implemented:
+
+- `population_control` performs systematic resampling independently within each energetic cell. Target counts are allocated by cell radiation energy with at least one representative per energetic cell; a target smaller than the number of energetic cells is rejected rather than silently deleting a cell's radiation.
+- Every selected particle is copied as a complete record: all three lab direction components, continuous lab photon energy, position, birth time, and cell. Only packet weight is replaced, with equal weights inside each cell and a final floating-point correction that retains the cell energy to its accumulation roundoff. Diagnostic lab group is recomputed from the retained continuous energy and is never used as interaction truth.
+- Population control does not force momentum conservation because doing so would alter sampled directions. `PopulationControlResult` therefore records global and per-cell lab momentum changes alongside count and energy changes. The step reports both raw residuals including resampling and physical residuals with the measured population-control perturbation removed.
+- `step(population_target=N)` leaves an under-target census unchanged and resamples an over-target census to `N`. Diagnostics now include labeled event counts; cellwise and global lab radiation energy/momentum; cellwise fluid radiation energy/momentum and their sums; source, material, boundary, wall, and population-control exchanges; and separate energy and momentum residuals.
+
+Verification command:
+
+```text
+/usr/local/bin/python3.13 -m pytest -q MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py MG_IMC/fleck_cummings/tests/test_material_motion_sources.py MG_IMC/fleck_cummings/tests/test_material_motion_transport.py MG_IMC/fleck_cummings/tests/test_material_motion_boundaries.py MG_IMC/fleck_cummings/tests/test_material_motion_population.py
+```
+
+Result: `45 passed in 3.61s` on the focused Python 3.13 moving-material suite. The four Phase 5 tests verify two-cell energy preservation and complete-record copying when 100 particles are reduced to 20, no expansion of a 12-particle under-target census, rejection when one target particle cannot represent two energetic cells, and an integrated moving step reduced from more than 250 particles to exactly 250 while retaining closed physical energy/momentum diagnostics.
+
+A supplementary five-step, two-cell/two-group reflected run used 1,200 initial particles, 800 target volume-source particles per step, a population target of 1,000, and velocities `(0.2,0,0)c` and `(-0.15,0.1,0)c`. Pre-comb counts were 2,002 on the first step and 1,801 thereafter; every post-comb count was 1,000. Across those five steps, the largest absolute population energy change was `1.36e-16 GJ`, the largest absolute physical energy residual was `7.15e-15 GJ`, and the largest physical momentum-residual component was `1.02e-19 GJ ns/cm`. The largest explicitly reported stochastic population-control momentum change was `7.85e-6 GJ ns/cm`; it is sampling perturbation, not a hidden material exchange.
+
 ### Test plan
 
 #### Deterministic unit tests
@@ -235,6 +254,8 @@ Deterministic tests should use tight floating-point tolerances. Monte Carlo acce
 - `MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_sources.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_transport.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_boundaries.py`
+- `MG_IMC/fleck_cummings/tests/test_material_motion_population.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_conservation.py`
 - `MG_IMC/fleck_cummings/tests/test_material_motion_paper_problems.py`
 
