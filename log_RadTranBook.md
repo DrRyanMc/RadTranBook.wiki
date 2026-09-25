@@ -53,3 +53,9 @@ Chronological record of wiki activity.
 - Added per-cell systematic resampling that preserves cell radiation energy and copies complete continuous-energy, three-direction-component particle records
 - Separated stochastic comb momentum changes from physical material/boundary exchanges and expanded lab/fluid radiation and event diagnostics
 - Passed 45 focused Python 3.13 tests and a five-step, two-cell/two-group bounded-population smoke run; paper-reproduction validation remains Phase 6
+
+## [2026-09-25] update | Moving-material IMC deterministic validation
+- by: Ryan McClarren via codex
+- Added a dedicated Phase 6 deterministic corpus covering ultra-relativistic frame transforms, analytic equilibrium moments, wall momentum balance, face-flux limiting cases, segment transport, and population control
+- Passed all 31 deterministic tests in 2.62s at main commit `eb5d206`; the full focused moving-material suite passed all 59 tests in 4.24s under Python 3.13
+- Recorded statistical sampler convergence, stationary-solver regression, and paper-problem reproduction as the remaining validation tiers
