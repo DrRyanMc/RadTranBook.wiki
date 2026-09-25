@@ -22,6 +22,18 @@ This page is the canonical scoreboard for RadTranBook reproductions of the three
 
 The statuses above describe full problem reproductions. Completed component evidence is available in [deterministic validation](Moving-Material-IMC-Deterministic-Validation), [statistical validation](Moving-Material-IMC-Statistical-Validation), and [stationary regression](Moving-Material-IMC-Stationary-Regression), but those results are not substitutes for the published configurations.
 
+## Run readiness
+
+| Published problem | Reduced diagnostic run | Full paper-scale run | Remaining work |
+|---|---|---|---|
+| Moving equilibrium | Ready | Not operationalized | Add a problem driver, estimator normalization, artifact output, velocity sweep, and a practical execution profile for `10^6` particles per step over 10 steps |
+| Moving blackbody face flux | Ready | Not operationalized | Add a problem driver, reconstruct and record the velocity grid, save transmitted-flux artifacts, and profile the `10^7`-particle sweep |
+| Modified Fleck-factor stability | Corrected-factor case only | Not ready | Add a validation-only original-Fleck-factor option, matched dual-run driver, temperature histories through the Fig. 4 time range, and a practical execution profile for the scattering-heavy case |
+
+The solver already exposes the census lab/fluid radiation moments, path-length tally, moving face source, transmitted boundary energy, gamma-corrected Fleck factor, and material/radiation temperature histories needed by these problems. No dedicated published-problem driver or result artifact exists yet.
+
+For a dimensionless reproduction while retaining the code's physical constants and using the paper's length and temperature units, use `Delta t_code = Delta t_paper/C_LIGHT`, normalize radiation energy densities and fluxes by `A_RAD`, and set the code's volumetric heat capacity to `A_RAD` times the paper's normalized `rho c_v`. This preserves `c Delta t`, `a T^4`, optical depth, and the ratio `4aT^3/(rho c_v)` entering the Fleck factor. The mapping must be verified in a reduced run before launching paper-scale jobs.
+
 ## Reporting contract
 
 Each comparison will record the main-repository commit, executable command, physical units, mesh, time steps, particle count, seed set, estimator, uncertainty method, runtime, and artifact path. Tables will keep paper-reported quantities and RadTranBook measurements in separate columns. Fractional differences will be computed only for like-for-like quantities on the same velocity and time points; projections will remain labeled as untested.
