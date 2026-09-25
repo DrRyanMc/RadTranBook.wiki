@@ -154,6 +154,26 @@ Result: `23 passed in 2.42s`. The source tests used three fixed seeds with 30,00
 
 `py_compile` passed for both moving-material source modules, and `git diff --check` reported no whitespace errors. A broad `pytest MG_IMC/fleck_cummings/tests` invocation was not treated as a regression result: that directory contains publication scripts that execute large simulations during collection, including 200,000-particle configurations, and the run was stopped after more than four minutes. No pass or failure claim is made for that unbounded script collection.
 
+#### Phase 3: transport and exchange tallies - implemented 2026-09-24
+
+Implemented:
+
+- `transport_particles` recomputes `E_F = gamma D_L E_L` and the fluid interaction group before every segment. It uses `sigma_L = gamma D_L sigma_F`, continuous implicit capture `f sigma_L`, and stochastic effective scattering `(1-f) sigma_L`.
+- Effective-scattering outcomes reuse the opacity-weighted moving thermal kernel: a fluid photon energy is sampled proportional to `sigma_a,g b_g`, a fluid direction is sampled proportional to `D_F`, and both are transformed to the lab. Lab packet weight is unchanged, while the material receives `W(Omega_in-Omega_out)/c`.
+- `MovingTransportResult` reports per-cell lab material energy and three-component momentum exchange, track-length energy organized by fluid interaction group, left/right boundary energy and momentum loss, reflecting-wall momentum, and event counts.
+- The Phase 3 `step` computes the cellwise Planck opacity and `f = 1/(1 + theta gamma beta_FC c sigma_P Delta t)`, samples the Phase 2 volume source, combines its negative material energy/momentum with capture and scattering tallies, updates internal energy by the lab exchange per lab cell width at fixed velocity, and exposes separate energy and momentum residuals.
+- Boundary losses and specular reflection bookkeeping are present so a closed transport step can be verified. Moving thermal face injection and prescribed external sources remain Phase 4 work. Population control remains Phase 5 work.
+
+Verification command:
+
+```text
+/usr/local/bin/python3.13 -m pytest -q MG_IMC/fleck_cummings/tests/test_material_motion_kinematics.py MG_IMC/fleck_cummings/tests/test_material_motion_sources.py MG_IMC/fleck_cummings/tests/test_material_motion_transport.py
+```
+
+Result: `28 passed in 3.81s` on the focused Python 3.13 moving-material suite. The five Phase 3 tests check: analytic attenuation and momentum deposition for one segment at `beta_x = 0.3`; a `4 keV` lab photon changing from fluid group 1 to group 0 across a `0.5 c` velocity discontinuity without changing lab energy/direction; four seeded effective scatterings whose momentum transfers telescope to `W(Omega_initial-Omega_final)/c`; exact vacuum boundary energy/momentum loss; and a closed reflected moving step at transverse speed `0.6 c`, including the gamma-corrected Fleck factor and combined source/transport conservation. The closed-step energy residual was below `5e-13 GJ` and each lab momentum-residual component was below `5e-15 GJ ns/cm`, the asserted deterministic floating-point tolerances.
+
+An additional manual two-cell, two-group, two-step reflected run used 3,000 initial particles and 2,000 volume-source target particles per step, with cell velocities `(0.2,0,0)c` and `(-0.15,0.1,0)c`. Both steps reported exactly zero energy residual at printed precision; maximum absolute momentum residuals were `5.25e-20` and `9.83e-20 GJ ns/cm`. This smoke run is supplementary and is not a replacement for the focused regression tests.
+
 ### Test plan
 
 #### Deterministic unit tests

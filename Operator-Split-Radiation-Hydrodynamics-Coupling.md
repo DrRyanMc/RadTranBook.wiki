@@ -45,6 +45,12 @@ The existing RadTranBook IMC step already updates material internal energy from 
 
 For an initial prescribed-velocity implementation, the momentum tally can be computed and validated without yet advancing material velocity. It should not be silently discarded, because [fluid-frame radiation energy](Lab-and-Fluid-Frame-IMC) also requires radiation momentum.
 
+## RadTranBook Phase 3 implementation
+
+The [moving multigroup solver](Moving-Material-Multigroup-IMC-Implementation) now returns lab-frame material energy and three-component momentum exchange separately for volume emission, implicit capture, and effective scattering. The transport `step` combines those exchanges, applies the lab energy change to internal energy per lab cell width while velocity remains fixed, and returns momentum for a future hydrodynamics update without altering the prescribed velocity.
+
+The same step reports boundary radiation losses, reflecting-wall momentum, and residuals. Its momentum residual is formed from the change in lab radiation momentum plus material, escaped-radiation, and wall gains; energy and momentum therefore remain separate diagnostics rather than being collapsed into a scalar conservation check.
+
 ## Limitation to retain explicitly
 
 The paper identifies more accurate operator splitting as future work, specifically splits that do not assume all absorbed radiation energy is first applied to internal energy. The gamma correction to the Fleck factor belongs to this particular split and should not be transplanted unchanged into a different coupling derivation.

@@ -42,7 +42,7 @@ This is source-reported evidence and has not yet been reproduced in RadTranBook.
 
 - Gray 1-D: `IMC/fleck_cummings/src/IMC1D.py` currently evaluates `f = 1/(1 + theta beta sigma_a c dt)` per cell and then sets effective absorption and scattering.
 - Multigroup 1-D: `MG_IMC/fleck_cummings/src/MG_IMC1D.py` first computes the Planck-weighted `sigma_P`, then the per-cell factor and groupwise effective opacities.
-- Both paths need cellwise `gamma`; the multigroup path also needs the correct fluid-frame opacity evaluation before `sigma_P` is formed.
+- Moving multigroup slab: Phase 3 of `MG_IMC/fleck_cummings/src/MG_IMC1DMoving.py` now forms fluid-frame `sigma_P` from group opacities and Planck fractions, includes cellwise `gamma` in the denominator, and splits each transformed segment opacity into `f sigma_L` capture and `(1-f) sigma_L` effective scattering.
 
 The staged implementation and its stationary-limit guard are recorded on [Material Motion Corrections for IMC](Material-Motion-Corrections-for-IMC#repository-integration-map).
 
