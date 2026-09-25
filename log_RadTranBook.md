@@ -65,3 +65,9 @@ Chronological record of wiki activity.
 - Added 12-seed volume, equilibrium, and face-source ensemble checks with simultaneous `99.9%` confidence bands and `3,000`-to-`12,000`-particle convergence tests
 - Found that Python seeding did not reset the inherited Numba Planck RNG; added a synchronized seed contract and exact full-particle-record replay test
 - Passed all 7 statistical tests and all 66 focused moving-material tests at main commit `ac2636a`; stationary regression and paper-problem reproduction remain open
+
+## [2026-09-25] update | Moving-material IMC stationary regression
+- by: Ryan McClarren via codex
+- Added exact zero-velocity transport and high-level slab-step comparisons with the stationary gray solver, including temperature, radiation energy, leakage, and residual
+- Added zero-velocity gray source-energy checks and a unit-volume spectral comparison with the stationary multigroup emission kernel
+- Passed all 4 stationary-regression tests and all 70 focused moving-material tests at main commit `43386a8`; the published moving-material problems remain the final validation tier
