@@ -77,3 +77,9 @@ Chronological record of wiki activity.
 - Created a dedicated comparison page for the moving-equilibrium, moving-face-flux, and modified-Fleck-factor stability reproductions
 - Separated paper-reported targets from RadTranBook measurements and marked every full reproduction as not yet run
 - Defined the provenance, uncertainty, configuration, artifact, and like-for-like comparison fields required when results are added
+
+## [2026-09-25] update | Published-problem run readiness
+- by: Ryan McClarren via codex
+- Classified equilibrium and face-flux reduced runs as ready while retaining all full paper-scale reproductions as not yet operationalized
+- Identified the missing original-Fleck-factor switch as a blocker for the matched stability comparison
+- Recorded the physical-to-normalized time, radiation, and heat-capacity mapping that must be verified before paper-scale execution
